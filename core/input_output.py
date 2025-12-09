@@ -73,6 +73,7 @@ class InputValidator:
 class ReportGenerator:
     """
     Generates formatted output reports for network analysis.
+    Each line has its own dedicated function.
     """
     
     def __init__(self, analyzer: NetworkAnalyzer, student_id: str):
@@ -86,57 +87,69 @@ class ReportGenerator:
         self.analyzer = analyzer
         self.student_id = student_id
     
+    def _add_input_ip_line(self) -> str:
+        """Add the Input IP line."""
+        return f"Input IP: {self.analyzer.ip}"
+    
+    def _add_subnet_mask_line(self) -> str:
+        """Add the Subnet Mask line."""
+        return f"Subnet Mask: {self.analyzer.mask}"
+    
+    def _add_classful_status_line(self) -> str:
+        """Add the Classful/Classless line."""
+        if self.analyzer.is_classful():
+            return "Classful"
+        else:
+            return "Classless"
+    
+    def _add_network_address_line(self) -> str:
+        """Add the Network Address line."""
+        return f"Network Address: {self.analyzer.get_network_address()}"
+    
+    def _add_broadcast_address_line(self) -> str:
+        """Add the Broadcast Address line."""
+        return f"Broadcast Address: {self.analyzer.get_broadcast_address()}"
+    
+    def _add_num_hosts_line(self) -> str:
+        """Add the Number of Hosts line."""
+        return f"Number of Hosts in this subnet: {self.analyzer.get_num_hosts()}"
+    
+    def _add_cidr_mask_line(self) -> str:
+        """Add the CIDR Mask line."""
+        return f"CIDR Mask: /{self.analyzer.get_cidr()}"
+    
     def format_output(self) -> str:
         """
         Build formatted string with all network information.
+        Uses dedicated function for each line.
         
         Returns:
-            Formatted report string
+            Formatted report string matching exact specification
         """
         output = []
-        output.append("=" * 60)
-        output.append(f"NETWORK ANALYSIS REPORT - Student ID: {self.student_id}")
-        output.append("=" * 60)
-        output.append("")
-        output.append(f"IP Address:           {self.analyzer.ip}")
-        output.append(f"Subnet Mask:          {self.analyzer.mask}")
-        output.append(f"CIDR Notation:        /{self.analyzer.get_cidr()}")
-        output.append("")
-        output.append(f"Network Address:      {self.analyzer.get_network_address()}")
-        output.append(f"Broadcast Address:    {self.analyzer.get_broadcast_address()}")
-        output.append("")
-        output.append(f"Network Class:        {self.analyzer.get_class_level()}")
-        output.append(f"Default Mask:         {self.analyzer.get_default_mask_for_class()}")
-        output.append(f"Is Classful:          {self.analyzer.is_classful()}")
-        output.append("")
-        output.append(f"Usable Hosts:         {self.analyzer.get_num_hosts()}")
-        output.append("")
         
-        # Binary representations
-        output.append("Binary Representations:")
-        output.append("-" * 60)
-        ip_binary = self.analyzer.ip.to_binary()
-        mask_binary = self.analyzer.mask.to_binary()
-        net_binary = self.analyzer.get_network_address().to_binary()
-        bcast_binary = self.analyzer.get_broadcast_address().to_binary()
-        
-        output.append(f"IP Address:           {'.'.join(ip_binary)}")
-        output.append(f"Subnet Mask:          {'.'.join(mask_binary)}")
-        output.append(f"Network Address:      {'.'.join(net_binary)}")
-        output.append(f"Broadcast Address:    {'.'.join(bcast_binary)}")
-        output.append("=" * 60)
+        # Add each line using its dedicated function
+        output.append(self._add_input_ip_line())
+        output.append(self._add_subnet_mask_line())
+        output.append(self._add_classful_status_line())
+        output.append(self._add_network_address_line())
+        output.append(self._add_broadcast_address_line())
+        output.append(self._add_num_hosts_line())
+        output.append(self._add_cidr_mask_line())
         
         return "\n".join(output)
     
     def generate_report(self, filename: str = None) -> None:
         """
         Generate and save report to file.
+        Each IP gets a unique filename based on the IP address.
         
         Args:
-            filename: Optional filename. If None, uses student_id.txt
+            filename: Optional filename. If None, uses IP address as filename
         """
         if filename is None:
-            filename = f"network_report_{self.student_id}.txt"
+            # Use IP address as filename (e.g., "192.168.10.130.txt")
+            filename = f"{self.analyzer.ip}.txt"
         
         content = self.format_output()
         
